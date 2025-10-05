@@ -1,10 +1,16 @@
 #include "chessboardwidget.h"
 #include "ui_chessboardwidget.h"
 
+#include <QLabel>
+#include <QMouseEvent>
+#include <QDrag>
+#include <QMimeData>
+
 ChessBoardWidget::ChessBoardWidget(QWidget *parent)
-    : QWidget(parent), ui(new Ui::ChessBoardWidget)
-    , _board(new int[BOARD_SIZE]),
-    _pieceImages(new QImage[PIECE_IMAGES_COUNT])
+    : QWidget(parent)
+    , ui(new Ui::ChessBoardWidget)
+    , _board(new int[BOARD_SIZE])
+    , _pieceImages(new QImage[PIECE_IMAGES_COUNT])
 {
     ui->setupUi(this);
 
@@ -16,11 +22,17 @@ ChessBoardWidget::ChessBoardWidget(QWidget *parent)
 
     InitBoard();
     fillBoardWithInitialPieces();
+
+    // Переворачиваем доску (фигуры) при нажатии pushButtonTurn кнопки
+    connect(ui->pushButtonTurn, &QPushButton::clicked, this, [this](){
+        SetOrient(!_Orient);
+        reorderCoordinateLayouts();
+    });
 }
 
 ChessBoardWidget::~ChessBoardWidget()
 {
-    delete _pieceImages;
+    delete[] _pieceImages;
     delete[] _board;
     delete ui;
 }
@@ -36,20 +48,10 @@ void ChessBoardWidget::SetOrient(bool orient)
     }
 }
 
-bool ChessBoardWidget::Orient() const
-{
-    return _Orient;
-}
-
 void ChessBoardWidget::SetColorTurn(bool colorTurn)
 {
     _ColorTurn = colorTurn;
     initTurnIndicator();
-}
-
-bool ChessBoardWidget::ColorTurn() const
-{
-    return _ColorTurn;
 }
 
 void ChessBoardWidget::SetBoldFontBorder(bool boldFontBorder)
@@ -58,20 +60,10 @@ void ChessBoardWidget::SetBoldFontBorder(bool boldFontBorder)
     initTextFonts();
 }
 
-bool ChessBoardWidget::BoldFontBorder() const
-{
-    return _BoldFontBorder;
-}
-
 void ChessBoardWidget::SetColorLSquare(QColor color)
 {
     _ColorLSquare = color;
     initSquares();
-}
-
-QColor ChessBoardWidget::ColorLSquare() const
-{
-    return _ColorLSquare;
 }
 
 void ChessBoardWidget::SetColorDSquare(QColor color)
@@ -80,20 +72,10 @@ void ChessBoardWidget::SetColorDSquare(QColor color)
     initSquares();
 }
 
-QColor ChessBoardWidget::ColorDSquare() const
-{
-    return _ColorDSquare;
-}
-
 void ChessBoardWidget::SetColorBorder(QColor color)
 {
     _ColorBorder = color;
     initEdging();
-}
-
-QColor ChessBoardWidget::ColorBorder() const
-{
-    return _ColorBorder;
 }
 
 void ChessBoardWidget::SetColorFontBorder(QColor color)
@@ -102,20 +84,10 @@ void ChessBoardWidget::SetColorFontBorder(QColor color)
     initTextFonts();
 }
 
-QColor ChessBoardWidget::ColorFontBorder() const
-{
-    return _ColorFontBorder;
-}
-
 void ChessBoardWidget::SetSizeFontBorder(int size)
 {
     _SizeFontBorder = size;
     initTextFonts();
-}
-
-int ChessBoardWidget::SizeFontBorder() const
-{
-    return _SizeFontBorder;
 }
 
 void ChessBoardWidget::SetPieceImage(int number)
@@ -125,11 +97,6 @@ void ChessBoardWidget::SetPieceImage(int number)
     _PieceImage = number;
     ClearBoard();
     fillBoardWithInitialPieces();
-}
-
-int ChessBoardWidget::PieceImage() const
-{
-    return _PieceImage;
 }
 
 void ChessBoardWidget::AddPiecesImage(QImage image)
@@ -162,10 +129,10 @@ void ChessBoardWidget::initSquares()
     for(int i = 0; i < BOARD_SIZE; i++)
     {
         Square square = getSquareAt(i);
-        QLayoutItem *item = ui->gridLayout->itemAtPosition(square.row(), square.column());
+        QLayoutItem *item = ui->gridLayout->itemAtPosition(square.row, square.column);
         item->widget()->setAutoFillBackground(true);
         QPalette plt = item->widget()->palette();
-        if((square.row() + square.column()) % 2 == 0)
+        if((square.row + square.column) % 2 == 0)
             plt.setColor(item->widget()->backgroundRole(), _ColorLSquare);
         else
             plt.setColor(item->widget()->backgroundRole(), _ColorDSquare);
@@ -203,7 +170,7 @@ void ChessBoardWidget::setFontPropertiesToLayoutTexts(QLayout* qLayout)
 // Заполнить доску первоначальными фигурами
 void ChessBoardWidget::fillBoardWithInitialPieces()
 {
-    int board[100] = {
+    const int board[100] = {
         WR, WN, WN, WB, WQ, WK, WB, WN, WN, WR,
         WP, WP, WP, WP, WP, WP, WP, WP, WP, WP,
         EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY,
@@ -219,7 +186,7 @@ void ChessBoardWidget::fillBoardWithInitialPieces()
 }
 
 // Получить код фигуры, зная строку(row) и колонку(column)
-int ChessBoardWidget::getPieceCodeAt(int row, int column)
+int ChessBoardWidget::getPieceCodeAt(int row, int column) const
 {
     int sq;
     if(_Orient)
@@ -230,7 +197,7 @@ int ChessBoardWidget::getPieceCodeAt(int row, int column)
 }
 
 // Получить код фигуры, зная индекс массива board
-int ChessBoardWidget::getPieceCodeAtSquare(int sq)
+int ChessBoardWidget::getPieceCodeAtSquare(int sq) const
 {
     sq = (BOARD_SIZE - 1) - sq;
     return _board[sq];
@@ -266,7 +233,7 @@ void ChessBoardWidget::setPiece(int figure, QLabel* label)
 }
 
 // Получаем область интересующей нас фигуры из изображения со всеми фигурами (белыми и черными)
-QRect ChessBoardWidget::getPieceRectFromImageByCode(int piece)
+QRect ChessBoardWidget::getPieceRectFromImageByCode(int piece) const
 {
     bool isPieceBlack = false;
     switch (piece)
@@ -287,7 +254,7 @@ QRect ChessBoardWidget::getPieceRectFromImageByCode(int piece)
     return croppedRect;
 }
 
-QRect ChessBoardWidget::getCroppedRectByCodeWhenImageHasTwoRows(bool isPieceBlack, int piece)
+QRect ChessBoardWidget::getCroppedRectByCodeWhenImageHasTwoRows(bool isPieceBlack, int piece) const
 {
     int croppedSquareSize = _pieceImages[_PieceImage].size().width() / FIGURES_COUNT;
     switch (piece)
@@ -314,7 +281,7 @@ QRect ChessBoardWidget::getCroppedRectByCodeWhenImageHasTwoRows(bool isPieceBlac
     return QRect();
 }
 
-QRect ChessBoardWidget::getCroppedRectByCodeWhenImageHasARow(bool isPieceBlack, int piece)
+QRect ChessBoardWidget::getCroppedRectByCodeWhenImageHasARow(bool isPieceBlack, int piece) const
 {
     int croppedSquareSize = _pieceImages[_PieceImage].size().height();
     int columnTeamStep = 6 * isPieceBlack * croppedSquareSize;
@@ -372,7 +339,7 @@ void ChessBoardWidget::PieceMove(int from, int to)
 void ChessBoardWidget::MarkSquare(int sq, Qt::GlobalColor color)
 {
     Square square = getSquareAt(sq);
-    QLayoutItem *item = ui->gridLayout->itemAtPosition(square.row(), square.column());
+    QLayoutItem *item = ui->gridLayout->itemAtPosition(square.row, square.column);
     QLayoutItem *childItem = getLayoutChildItem(item);
     childItem->widget()->setStyleSheet(QString("border: %1px solid %2;").arg(MARK_WIDTH).arg(QColor(color).name()));
 }
@@ -380,7 +347,7 @@ void ChessBoardWidget::MarkSquare(int sq, Qt::GlobalColor color)
 void ChessBoardWidget::DelMarkSquare(int sq)
 {
     Square square = getSquareAt(sq);
-    QLayoutItem *item = ui->gridLayout->itemAtPosition(square.row(), square.column());
+    QLayoutItem *item = ui->gridLayout->itemAtPosition(square.row, square.column);
     QLayoutItem *childItem = getLayoutChildItem(item);
     childItem->widget()->setStyleSheet(QString("border: %1px solid transparent;").arg(MARK_WIDTH));
 }
@@ -395,7 +362,7 @@ void ChessBoardWidget::resizeEvent(QResizeEvent *event)
         Square square = getSquareAt(i);
         QLabel* label = getLabelFromSquareWidgetAt(square);
         if(!label->pixmap().isNull() && _board[i] != Pieces::EMPTY)
-            setPiece(getPieceCodeAt(square.row(), square.column()), label);
+            setPiece(getPieceCodeAt(square.row, square.column), label);
         recalculateBorderWidth(i);
     }
     QWidget::resizeEvent(event);
@@ -405,7 +372,7 @@ void ChessBoardWidget::resizeEvent(QResizeEvent *event)
 void ChessBoardWidget::recalculateBorderWidth(int sq)
 {
     Square square = getSquareAt(sq);
-    QLayoutItem *item = ui->gridLayout->itemAtPosition(square.row(), square.column());
+    QLayoutItem *item = ui->gridLayout->itemAtPosition(square.row, square.column);
     QLayoutItem *childItem = getLayoutChildItem(item);
 
     QString styleSheet = childItem->widget()->styleSheet();
@@ -417,20 +384,20 @@ void ChessBoardWidget::recalculateBorderWidth(int sq)
 }
 
 // Получаем Square, зная индекс массива board
-Square ChessBoardWidget::getSquareAt(int sq)
+Square ChessBoardWidget::getSquareAt(int sq) const
 {
-    int row, column;
+    Square square;
     if(_Orient)
     {
-        row = (BOARD_DIMENSION - 1) - (sq - (sq % BOARD_DIMENSION)) / BOARD_DIMENSION;
-        column = (sq % BOARD_DIMENSION);
+        square.row = (BOARD_DIMENSION - 1) - (sq - (sq % BOARD_DIMENSION)) / BOARD_DIMENSION;
+        square.column = (sq % BOARD_DIMENSION);
     }
     else
     {
-        row = (sq - (sq % BOARD_DIMENSION)) / BOARD_DIMENSION;
-        column = (BOARD_DIMENSION - 1) - (sq % BOARD_DIMENSION);
+        square.row = (sq - (sq % BOARD_DIMENSION)) / BOARD_DIMENSION;
+        square.column = (BOARD_DIMENSION - 1) - (sq % BOARD_DIMENSION);
     }
-    return Square(row, column);
+    return square;
 }
 
 QLayoutItem *ChessBoardWidget::getLayoutChildItem(QLayoutItem *item)
@@ -440,7 +407,7 @@ QLayoutItem *ChessBoardWidget::getLayoutChildItem(QLayoutItem *item)
 
 QLabel *ChessBoardWidget::getLabelFromSquareWidgetAt(Square square)
 {
-    QLayoutItem *item = ui->gridLayout->itemAtPosition(square.row(), square.column());
+    QLayoutItem *item = ui->gridLayout->itemAtPosition(square.row, square.column);
     QLayoutItem *childItem = getLayoutChildItem(item);
     QLayoutItem *grandChildItem = getLayoutChildItem(childItem);
     return qobject_cast<QLabel*>(grandChildItem->widget());
@@ -451,7 +418,7 @@ void ChessBoardWidget::dropEvent(QDropEvent *event)
     for(int i = 0; i < BOARD_SIZE; i++)
     {
         Square square = getSquareAt(i);
-        QWidget* widget = ui->gridLayout->itemAtPosition(square.row(), square.column())->widget();
+        QWidget* widget = ui->gridLayout->itemAtPosition(square.row, square.column)->widget();
         if (widget->rect().contains(widget->mapFromGlobal(QCursor::pos())))
         {
             int temp = _sq;
@@ -478,8 +445,8 @@ void ChessBoardWidget::mousePressEvent(QMouseEvent *event)
     for(int i = 0; i < BOARD_SIZE; i++)
     {
         Square square = getSquareAt(i);
-        QWidget* widget = ui->gridLayout->itemAtPosition(square.row(), square.column())->widget();
-        int figureCode = getPieceCodeAt(square.row(), square.column());
+        QWidget* widget = ui->gridLayout->itemAtPosition(square.row, square.column)->widget();
+        int figureCode = getPieceCodeAt(square.row, square.column);
         if (event->button() == Qt::LeftButton
             && widget->rect().contains(widget->mapFromGlobal(QCursor::pos()))
             && figureCode != Pieces::EMPTY)
@@ -510,13 +477,6 @@ void ChessBoardWidget::mouseMoveEvent(QMouseEvent *event)
         drag->setDragCursor(_moveableCursorPixmap, Qt::MoveAction);
         drag->exec();
     }
-}
-
-// Переворачиваем доску (фигуры) при нажатии pushButtonTurn кнопки
-void ChessBoardWidget::on_pushButtonTurn_clicked()
-{
-    SetOrient(!_Orient);
-    reorderCoordinateLayouts();
 }
 
 // Переворачиваем координаты на окантовке
