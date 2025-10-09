@@ -110,7 +110,7 @@ private:
     QLabel *getLabelFromSquareWidgetAt(Square square);
     void recalculateBorderWidth(int sq);
     void reorderCoordinateLayouts();
-    void reorderLayout(QLayout* layout);
+    void reorderLayout(QLayout *layout);
 
 signals:
     void BoardChanged(int from, int to);
@@ -128,7 +128,7 @@ private:
 
 private:
     const int PIECE_IMAGES_COUNT { 3 }; // Количество наборов фигур
-    QImage* _pieceImages { nullptr }; // Изображения финурок, добавленные извне
+    QImage *_pieceImages { nullptr }; // Изображения финурок, добавленные извне
 
     const int BOARD_DIMENSION { 10 }; // Количество клеток по горизонтали и вертикали
     const int BOARD_SIZE { BOARD_DIMENSION * BOARD_DIMENSION };
@@ -137,7 +137,7 @@ private:
     const int IMAGE_SCALE_DIMENSION { 8 }; // Коэффициент сжатия размера фигурки в клетку доски
 
     Ui::ChessBoardWidget *ui;
-    int* _board;
+    int *_board;
 
     enum Pieces {WP=1, WN=2, WB=3, WR=4, WQ=5, WK=6, BP=9, BN=10, BB=11, BR=12, BQ=13, BK=14, EMPTY=16};
 
@@ -145,7 +145,7 @@ private:
     bool _isPressed { false };
 
     QPixmap _moveableCursorPixmap { ":/icons/img/closedhand.png" }; // Изображение Курсора при перемещении
-    QLabel* _labelOfPiece { nullptr };
+    QLabel *_labelOfPiece { nullptr };
     QPixmap _piecePixmap;
 
 };
