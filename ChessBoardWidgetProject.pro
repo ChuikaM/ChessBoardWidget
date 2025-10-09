@@ -3,6 +3,6 @@ TEMPLATE = subdirs
     
 
 SUBDIRS += \
-    ChessBoardWidget/src/Chess.pro \
+    ChessBoardWidget \
+    ChessBoardWidgetDLL \
     Test \
-    Test

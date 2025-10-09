@@ -1,3 +1,2 @@
 build/
-src/*.user
-bin/
+*.user

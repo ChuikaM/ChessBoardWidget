@@ -1,7 +1,7 @@
 #include <gmock/gmock-matchers.h>
 #include <gtest/gtest.h>
 #include <memory>
-#include "../ChessBoardWidget/src/chessboardwidget.h"
+#include "../ChessBoardWidget/chessboardwidget.h"
 
 using namespace testing;
 

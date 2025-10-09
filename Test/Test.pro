@@ -9,11 +9,11 @@ QT += widgets
 
 SOURCES += \
         main.cpp \
-        ../ChessBoardWidget/src/chessboardwidget.cpp \
+        ../ChessBoardWidget/chessboardwidget.cpp \
         tst_chessboardwidget.cpp
 
 HEADERS += \
-        ../ChessBoardWidget/src/chessboardwidget.h
+        ../ChessBoardWidget/chessboardwidget.h
 
 FORMS += \
-        ../ChessBoardWidget/src/ChessBoardWidget.ui
+        ../ChessBoardWidget/ChessBoardWidget.ui
