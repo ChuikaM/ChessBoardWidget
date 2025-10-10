@@ -3,6 +3,7 @@
 
 #include <QMainWindow>
 #include "chessboardwidget.h"
+class QPushButton;
 
 QT_BEGIN_NAMESPACE
 namespace Ui
@@ -18,13 +19,12 @@ class MainWindow : public QMainWindow
 public:
     MainWindow(QWidget *parent = nullptr);
     ~MainWindow();
-private slots:
 
-    void on_action_triggered();
+private:
+    void setBackgroundColorForButton(QPushButton *button, const QColor &color) const;
 
-public slots:
-    void on_board_changed(int from, int to);
 private:
     Ui::MainWindow *ui;
+
 };
 #endif // MAINWINDOW_H

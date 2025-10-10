@@ -78,7 +78,7 @@ public slots:
     void PieceMove(int from, int to);
     void MarkSquare(int sq, Qt::GlobalColor color);
     void DelMarkSquare(int sq);
-    void AddPiecesImage(QImage image);
+    bool AddPiecesImage(const QImage &image);
 
 protected:
     virtual void dropEvent(QDropEvent *event);
@@ -127,8 +127,8 @@ private:
     int _PieceImage { 0 };
 
 private:
-    const int PIECE_IMAGES_COUNT { 3 }; // Количество наборов фигур
-    QImage *_pieceImages { nullptr }; // Изображения финурок, добавленные извне
+    const static int PIECE_IMAGES_COUNT { 3 }; // Количество наборов фигур
+    QImage _pieceImages[PIECE_IMAGES_COUNT]; // Изображения финурок, добавленные извне
 
     const int BOARD_DIMENSION { 10 }; // Количество клеток по горизонтали и вертикали
     const int BOARD_SIZE { BOARD_DIMENSION * BOARD_DIMENSION };

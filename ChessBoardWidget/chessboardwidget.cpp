@@ -10,12 +10,11 @@ ChessBoardWidget::ChessBoardWidget(QWidget *parent)
     : QWidget(parent)
     , ui(new Ui::ChessBoardWidget)
     , _board(new int[BOARD_SIZE])
-    , _pieceImages(new QImage[PIECE_IMAGES_COUNT])
 {
     ui->setupUi(this);
 
     _moveableCursorPixmap = _moveableCursorPixmap.scaled(20, 20, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
-    _pieceImages[0] = QImage(":/icons/img/alpha.png"); // Здесь можете добавлять свои наборы
+    AddPiecesImage(QImage(":/icons/img/alpha.png")); // Здесь можете добавлять свои наборы
 
     SetColorLSquare(QColor("#ffe2ac"));
     SetColorDSquare(QColor("#ce9769"));
@@ -32,7 +31,6 @@ ChessBoardWidget::ChessBoardWidget(QWidget *parent)
 
 ChessBoardWidget::~ChessBoardWidget()
 {
-    delete[] _pieceImages;
     delete[] _board;
     delete ui;
 }
@@ -99,11 +97,14 @@ void ChessBoardWidget::SetPieceImage(int number)
     fillBoardWithInitialPieces();
 }
 
-void ChessBoardWidget::AddPiecesImage(QImage image)
+bool ChessBoardWidget::AddPiecesImage(const QImage &image)
 {
-    for(int i = 0; i < PIECE_IMAGES_COUNT; i++)
-        if(&_pieceImages[i] == nullptr)
-            _pieceImages[i] = image;
+    static int index = 0;
+    if(index >= PIECE_IMAGES_COUNT)
+    { return false; }
+    _pieceImages[index] = image;
+    index++;
+    return true;
 }
 
 void ChessBoardWidget::InitBoard()
