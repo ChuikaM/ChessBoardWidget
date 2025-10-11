@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>710</width>
-    <height>486</height>
+    <height>509</height>
    </rect>
   </property>
   <property name="minimumSize">
@@ -313,6 +313,13 @@
         </widget>
        </item>
        <item>
+        <widget class="QLabel" name="labelFromTo">
+         <property name="text">
+          <string>from: 0 to: 0</string>
+         </property>
+        </widget>
+       </item>
+       <item>
         <spacer name="verticalSpacer">
          <property name="orientation">
           <enum>Qt::Vertical</enum>
@@ -341,7 +348,7 @@
    </property>
    <widget class="QMenu" name="menu_3">
     <property name="title">
-     <string>Game</string>
+     <string>Board</string>
     </property>
     <addaction name="separator"/>
     <addaction name="actionClearBoard"/>
@@ -358,7 +365,7 @@
   </widget>
   <action name="actionClearBoard">
    <property name="text">
-    <string>Clear Board</string>
+    <string>Clear</string>
    </property>
   </action>
   <action name="actionAboutQt">

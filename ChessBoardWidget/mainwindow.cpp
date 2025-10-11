@@ -13,6 +13,11 @@ MainWindow::MainWindow(QWidget *parent)
     ui->setupUi(this);
 
     ChessBoardWidget* chessBoardWidget = new ChessBoardWidget();
+    connect(chessBoardWidget, ChessBoardWidget::BoardChanged, this, [this](int from, int to){
+        ui->labelFromTo->setText(QString("from:%1 to:%2").arg(from).arg(to));
+    });
+
+
     ui->chessBoard->layout()->addWidget(chessBoardWidget);
 
     ui->checkBoxBoldFont->setChecked(chessBoardWidget->BoldFontBorder());
@@ -50,7 +55,7 @@ MainWindow::MainWindow(QWidget *parent)
                                               tr("Select Dark Squares Color"));
         setBackgroundColorForButton(ui->pushButtonCellD, color);
 
-        chessBoardWidget->SetColorLSquare(color);
+        chessBoardWidget->SetColorDSquare(color);
     });
     connect(ui->pushButtonBorderColor, &QPushButton::clicked, this, [this, chessBoardWidget](){
         QColor color = QColorDialog::getColor(chessBoardWidget->ColorLSquare(),
@@ -82,9 +87,7 @@ MainWindow::MainWindow(QWidget *parent)
         QString fileName = QFileDialog::getOpenFileName(this, tr("Select Figure Set"), tr(""), "(*.png;*.jpeg;*.jpg)");
         if(fileName.isEmpty())
         { return; }
-        bool isAddedFigureSet = chessBoardWidget->AddPiecesImage(QImage(fileName));
-        if(!isAddedFigureSet)
-        { return; }
+        chessBoardWidget->AddPiecesImage(QImage(fileName));
         ui->comboBoxFigureSet->addItem(QString::number(ui->comboBoxFigureSet->count()));
         ui->comboBoxFigureSet->setCurrentIndex(ui->comboBoxFigureSet->count() - 1);
     });

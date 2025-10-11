@@ -2,6 +2,7 @@
 #define CHESSBOARDWIDGET_H
 
 #include <QWidget>
+#include <QVector>
 
 class QLabel;
 class QLayoutItem;
@@ -78,7 +79,7 @@ public slots:
     void PieceMove(int from, int to);
     void MarkSquare(int sq, Qt::GlobalColor color);
     void DelMarkSquare(int sq);
-    bool AddPiecesImage(const QImage &image);
+    void AddPiecesImage(const QImage &image);
 
 protected:
     virtual void dropEvent(QDropEvent *event);
@@ -119,25 +120,24 @@ private:
     bool _Orient { true };
     bool _ColorTurn { true };
     bool _BoldFontBorder { true };
-    QColor _ColorLSquare;
-    QColor _ColorDSquare;
+    QColor _ColorLSquare { "#ffe2ac" };
+    QColor _ColorDSquare { "#ce9769" };
     QColor _ColorBorder { QColor::fromRgb(171, 73, 0) };
     QColor _ColorFontBorder { Qt::white };
     int _SizeFontBorder { 12 };
     int _PieceImage { 0 };
 
 private:
-    const static int PIECE_IMAGES_COUNT { 3 }; // Количество наборов фигур
-    QImage _pieceImages[PIECE_IMAGES_COUNT]; // Изображения финурок, добавленные извне
+    QVector<QImage> _pieceImages; // Изображения финурок, добавленные извне
 
-    const int BOARD_DIMENSION { 10 }; // Количество клеток по горизонтали и вертикали
-    const int BOARD_SIZE { BOARD_DIMENSION * BOARD_DIMENSION };
-    const int FIGURES_COUNT { 6 };
-    const float MARK_WIDTH { 2 }; // Размер маркировки в пикселях (px)
-    const int IMAGE_SCALE_DIMENSION { 8 }; // Коэффициент сжатия размера фигурки в клетку доски
+    const static int BOARD_DIMENSION { 10 }; // Количество клеток по горизонтали и вертикали
+    const static int BOARD_SIZE { BOARD_DIMENSION * BOARD_DIMENSION };
+    const static int FIGURES_COUNT { 6 };
+    constexpr static float MARK_WIDTH { 2.0f }; // Размер маркировки в пикселях (px)
+    const static int IMAGE_SCALE_DIMENSION { 8 }; // Коэффициент сжатия размера фигурки в клетку доски
 
-    Ui::ChessBoardWidget *ui;
-    int *_board;
+    Ui::ChessBoardWidget *ui { nullptr };
+    int _board[BOARD_SIZE];
 
     enum Pieces {WP=1, WN=2, WB=3, WR=4, WQ=5, WK=6, BP=9, BN=10, BB=11, BR=12, BQ=13, BK=14, EMPTY=16};
 
