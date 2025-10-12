@@ -7,5 +7,6 @@
         <file>img/staunton.png</file>
         <file>img/merida.png</file>
         <file>img/fritzSWS.png</file>
+        <file>img/ChessBoardWidget.ico</file>
     </qresource>
 </RCC>
